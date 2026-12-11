@@ -139,4 +139,7 @@ sudo dnf install sysbench stress-ng sensors
 
 # check boot time
 systemd-analyze
+
+## GPU Monitoring
+sudo dnf install nvtop radeontop
 ```
