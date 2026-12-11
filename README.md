@@ -6,6 +6,7 @@
 - Consider performance boost options
 - Enabling memory profile
 - Manual CPU clock / voltage config
+- Enabling Resizable BAR
 
 ## Distributions
 - Fedora: Best for developers, workstations and modern hardware. newer linux kernel, firmwares and drivers
@@ -93,7 +94,8 @@ tuned-adm active
 # Disable the kernel soft-lockup watchdog
 # Disable the NMI watchdog
 # Disable compressed swap (zswap)
-sudo grubby --update-kernel=ALL --args="split_lock_detect=off amd_pstate=active pci=pcie_bus_perf pcie_aspm.policy=performance usbcore.autosuspend=-1 nowatchdog nmi_watchdog=0 zswap.enabled=0"
+# Enable AMDGPU PowerPlay Feature Mask for manual overclocking
+sudo grubby --update-kernel=ALL --args="split_lock_detect=off amd_pstate=active pci=pcie_bus_perf pcie_aspm.policy=performance usbcore.autosuspend=-1 nowatchdog nmi_watchdog=0 zswap.enabled=0 amdgpu.ppfeaturemask=0xffffffff"
 ```
 
 ## Storage
@@ -103,6 +105,26 @@ systemctl status fstrim.timer
 
 # Turn on weekly TRIM
 sudo systemctl enable --now fstrim.timer
+```
+
+## Game Launch Options
+```bash
+# Allows games to request temporary system performance optimizations
+gamemoderun %command%
+
+# Resolution, scaling, and frame limiting features
+gamescope -f \
+  -w 1280 -h 720 \
+  -W 1920 -H 1080 \
+  -F fsr \
+  -r 60 \
+  -- %command%
+
+# Enable Mesa OpenGL threading optimization (supported OpenGL workloads only)
+# Enable RADV Graphics Pipeline Library (experimental/usually unnecessary on modern Mesa)
+# Enable HDR support in compatible DXVK configurations
+# Enable AMD user-queue feature (requires compatible kernel and driver)
+mesa_glthread=true RADV_PERFTEST=gpl DXVK_HDR=1 AMD_USERQ=1 %command%
 ```
 
 ## Monitoring & Benchmark
